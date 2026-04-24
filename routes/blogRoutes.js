@@ -1,57 +1,21 @@
 const express = require('express');
-const Blog = require('../models/blog.js');
+const blogController = require('../controllers/blogController.js');
+
 const router = express.Router();
 
 //blog routes
-router.get('/', (req,res) => {
-    Blog.find().sort({createdAt: -1})
-        .then((result) => {
-            res.render('index', {title: 'All Blogs', blogs: result})
-        })
-        .catch((err)=> {
-            console.log(err);
-        })
-})
+router.get('/', blogController.blog_index);
 
-router.get('/create',(req,res) => {
-    res.render('create', {title: 'Create a new Blog'});
-})
+//create form!
+router.get('/create',blogController.blog_create_get);
 
 //POST BLOG METHOD (FROM CREATE.EJS)
-router.post('/', (req, res) => {
-    const blog = new Blog(req.body); //req.body is used when data is coming from forms
-
-    blog.save()
-        .then((result) => {
-            res.redirect('/blogs');
-        })
-        .catch((err) => {
-            console.log(err);
-        })
-})
+router.post('/', blogController.blog_create_post);
 
 //blog details using blog id
-router.get('/:id', (req,res) => { //gotta use :id if we are looking for route parameter, cant use only id
-    const id = req.params.id; //obtaining data (id) from url
-    Blog.findById(id)
-        .then(result => {
-            res.render('details', { title: 'Blog Details', blog: result})
-        })
-        .catch((err) => {
-            console.log(err);
-        })
-})
+router.get('/:id', blogController.blog_details);
 
 //DELETE BLOG
-router.delete('/:id', (req, res) => {
-    const id = req.params.id;
-    Blog.findByIdAndDelete(id)
-        .then(result => {
-            res.json({redirect: '/blogs'})
-        })
-        .catch(err => {
-            console.log(err);
-        })
-})
+router.delete('/:id', blogController.blog_delete);
 
 module.exports = router;
